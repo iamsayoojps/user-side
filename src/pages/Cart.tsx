@@ -52,6 +52,17 @@ const Cart = () => {
     setCart([]);
   };
 
+  // Clear Cart
+  const handleClear = () => {
+    if (cart.length === 0) {
+      showAlert("Cart is already empty!", "bg-red-500");
+      return;
+    }
+    clearCart();
+    setCart([]);
+    showAlert("Cart cleared!", "bg-red-500");
+  };
+
   return (
     <div className="relative">
       {alert.message && (
@@ -65,6 +76,7 @@ const Cart = () => {
         totalAmount={getCartTotal()}
         onRemove={handleRemove}
         onBuyNow={handleBuyNow}
+        // onClear={handleClear}
         showBuyNow
         showOrderHistory
       />

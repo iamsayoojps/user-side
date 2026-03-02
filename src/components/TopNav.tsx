@@ -1,23 +1,49 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import type { RootState } from "../store"; // ✅ import RootState
 import {
   setSearchTerm,
   setSelectedCategory,
 } from "../store/slices/searchFilterSlice";
+import { getCartItems } from "../utils/cartUtils";
+import { getWishlistItems } from "../utils/wishlistUtils";
+import { logoutUser } from "../store/slices/userSlice"; // ✅ add logout
 
 const TopNav: React.FC = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { searchTerm, selectedCategory } = useSelector(
-    (state: any) => state.searchFilter
+    (state: RootState) => state.searchFilter
   );
 
-  const user = JSON.parse(localStorage.getItem("user") || "null");
+  // ✅ get user from Redux Persist instead of localStorage
+  const user = useSelector((state: RootState) => state.user);
+
+  // cart & wishlist counts
+  const [cartCount, setCartCount] = useState(0);
+  const [wishlistCount, setWishlistCount] = useState(0);
+
+  useEffect(() => {
+    setCartCount(getCartItems().length);
+    setWishlistCount(getWishlistItems().length);
+
+    const handleCartUpdate = () => setCartCount(getCartItems().length);
+    const handleWishlistUpdate = () =>
+      setWishlistCount(getWishlistItems().length);
+
+    window.addEventListener("cartUpdated", handleCartUpdate);
+    window.addEventListener("wishlistUpdated", handleWishlistUpdate);
+
+    return () => {
+      window.removeEventListener("cartUpdated", handleCartUpdate);
+      window.removeEventListener("wishlistUpdated", handleWishlistUpdate);
+    };
+  }, []);
 
   const handleLogout = () => {
-    localStorage.removeItem("user");
-    window.location.reload();
+    dispatch(logoutUser()); // ✅ clears Redux Persist
+    navigate("/login");
   };
 
   return (
@@ -57,7 +83,7 @@ const TopNav: React.FC = () => {
         {/* User/Login/Register Section */}
         <div className="flex items-center justify-end w-full sm:w-auto gap-2 text-sm">
           <i className="fa fa-user-circle text-xl" />
-          {user ? (
+          {user && user.username ? (
             <>
               <Link to="/profile" className="hover:underline">
                 {user.username}
@@ -84,15 +110,28 @@ const TopNav: React.FC = () => {
 
         {/* Cart/Wishlist */}
         <div className="flex items-center justify-end w-full sm:w-auto gap-4 text-lg">
+          {/* Wishlist */}
           <Link
             to="/wishlist"
             title="Wishlist"
-            className="text-red-500 hover:text-red-600"
+            className="relative text-red-500 hover:text-red-600"
           >
             <i className="fa fa-heart" />
+            {wishlistCount > 0 && (
+              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full">
+                {wishlistCount}
+              </span>
+            )}
           </Link>
-          <Link to="/cart" title="Cart">
+
+          {/* Cart */}
+          <Link to="/cart" title="Cart" className="relative">
             <i className="fa fa-shopping-cart" />
+            {cartCount > 0 && (
+              <span className="absolute -top-2 -right-2 bg-green-500 text-white text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full">
+                {cartCount}
+              </span>
+            )}
           </Link>
         </div>
       </div>

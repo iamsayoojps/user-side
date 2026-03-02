@@ -1,26 +1,25 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useSelector, useDispatch } from "react-redux";
+import type { RootState } from "../store";
+import { logoutUser } from "../store/slices/userSlice";
 import BackButton from "../common/BackButton";
 import AlertMessage from "../common/AlertMessage";
 
 const Profile = () => {
-  const [user, setUser] = useState<{ username: string; email: string } | null>(
-    null
-  );
-  const [showAlert, setShowAlert] = useState(false);
+  const user = useSelector((state: RootState) => state.user);
+  const dispatch = useDispatch();
   const navigate = useNavigate();
+  const [showAlert, setShowAlert] = useState(false);
 
   useEffect(() => {
-    const userData = localStorage.getItem("user");
-    if (userData) {
-      setUser(JSON.parse(userData));
-    } else {
+    if (!user || !user.username) {
       navigate("/login");
     }
-  }, [navigate]);
+  }, [user, navigate]);
 
   const handleLogout = () => {
-    localStorage.removeItem("user");
+    dispatch(logoutUser());
     setShowAlert(true);
     setTimeout(() => {
       setShowAlert(false);
@@ -28,7 +27,7 @@ const Profile = () => {
     }, 1500);
   };
 
-  if (!user) return null;
+  if (!user || !user.username) return null;
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">

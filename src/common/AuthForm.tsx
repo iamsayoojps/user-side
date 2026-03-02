@@ -65,7 +65,7 @@ const AuthForm: React.FC<AuthFormProps> = ({
       {showAlert && (
         <AlertMessage
           type="success"
-          message={`✅ ${alertMessage}`}
+          message={` ${alertMessage}`}
           bgColor="bg-green-600"
         />
       )}

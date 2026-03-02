@@ -1,17 +1,43 @@
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import { useState } from "react";
 import { loginUser } from "../store/slices/userSlice";
 import AuthForm from "../common/AuthForm";
+import API from "../api/axios";
 
 const Login = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const [alertMessage, setAlertMessage] = useState("");
 
-  const handleLogin = (data: any) => {
-    const user = { username: data.username, email: data.email };
-    localStorage.setItem("user", JSON.stringify(user));
-    dispatch(loginUser(user));
-    setTimeout(() => navigate("/profile"), 1000);
+  const handleLogin = async (data: any) => {
+    try {
+      const res = await API.post("/auth/login", {
+        email: data.email,
+        password: data.password,
+      });
+
+      console.log("Login success:", res.data);
+
+      //  Save user + token in Redux Persist
+      dispatch(
+        loginUser({
+          username: res.data.user.username,
+          email: res.data.user.email,
+          token: res.data.token,
+        })
+      );
+
+      //  Set success alert
+      setAlertMessage("Successfully logged in!");
+
+      setTimeout(() => navigate("/profile"), 1000);
+    } catch (error: any) {
+      console.error("Login failed:", error.response?.data || error);
+
+      //  Show error instead of success
+      setAlertMessage(error.response?.data?.message || "Login failed!");
+    }
   };
 
   return (
@@ -21,7 +47,7 @@ const Login = () => {
       linkTo="/register"
       linkText="Don't have an account?"
       onSubmit={handleLogin}
-      alertMessage="Successfully logged in!"
+      alertMessage={alertMessage}
       themeColor="blue"
     />
   );

@@ -5,21 +5,27 @@ export const getWishlistItems = () => {
   return items ? JSON.parse(items) : [];
 };
 
+const saveWishlistItems = (items: any[]) => {
+  localStorage.setItem(WISHLIST_KEY, JSON.stringify(items));
+  window.dispatchEvent(new Event("wishlistUpdated"));
+};
+
 export const addToWishlist = (item: any) => {
   const wishlist = getWishlistItems();
   const exists = wishlist.find((i: any) => i.pName === item.pName);
   if (!exists) {
     wishlist.push(item);
-    localStorage.setItem(WISHLIST_KEY, JSON.stringify(wishlist));
+    saveWishlistItems(wishlist);
   }
 };
 
 export const removeFromWishlist = (index: number) => {
   const wishlist = getWishlistItems();
   wishlist.splice(index, 1);
-  localStorage.setItem(WISHLIST_KEY, JSON.stringify(wishlist));
+  saveWishlistItems(wishlist);
 };
 
 export const clearWishlist = () => {
   localStorage.removeItem(WISHLIST_KEY);
+  window.dispatchEvent(new Event("wishlistUpdated"));
 };

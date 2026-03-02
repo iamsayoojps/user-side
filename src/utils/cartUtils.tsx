@@ -4,6 +4,7 @@ export const getCartItems = () => {
 
 export const saveCartItems = (items: any[]) => {
   localStorage.setItem("cart", JSON.stringify(items));
+  window.dispatchEvent(new Event("cartUpdated"));
 };
 
 export const addToCart = (product: any) => {
@@ -25,4 +26,5 @@ export const getCartTotal = () => {
 
 export const clearCart = () => {
   localStorage.removeItem("cart");
+  window.dispatchEvent(new Event("cartUpdated"));
 };

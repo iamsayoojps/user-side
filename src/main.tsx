@@ -1,30 +1,19 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import App from "./App";
 import "./index.css";
-import App from "./App.tsx";
-import { configureStore } from "@reduxjs/toolkit";
 import { Provider } from "react-redux";
-import accordionReducer from "./store/slices/accordionCatSlice.tsx";
-import searchFilterReducer from "./store/slices/searchFilterSlice.tsx";
-import productReducer from "./store/slices/productSlice.tsx";
-import userReducer from "./store/slices/userSlice.tsx";
-
+import { store, persistor } from "./store";
 import { BrowserRouter } from "react-router-dom";
-
-const store = configureStore({
-  reducer: {
-    accordion: accordionReducer,
-    products: productReducer,
-    searchFilter: searchFilterReducer,
-    user: userReducer,
-  },
-});
+import { PersistGate } from "redux-persist/integration/react";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
       <Provider store={store}>
-        <App />
+        <PersistGate loading={null} persistor={persistor}>
+          <App />
+        </PersistGate>
       </Provider>
     </BrowserRouter>
   </StrictMode>
